@@ -1,42 +1,116 @@
 # Ultron
 
-Ultron is an animated Windows desktop companion and a prototype interface for a future local AI assistant. The robot can roam, sit on windows, listen to speech, show a mirrored camera preview, and speak through Kokoro-82M.
+**A desktop companion and self-attention proof of concept.**
 
-![Ultron's wake-up, idle, walking, perched, greeting, and descent poses](docs/ultron-poses.png)
+Ultron brings an animated robot to the Windows desktop while exploring how a small, locally trained Transformer can respond to conversation. The project combines a roaming mascot, speech input and output, a camera preview, and a language model built from scratch in PyTorch.
 
-## Run the Windows build
+> **Proof of concept:** Ultron is an experiment, not a production assistant. The model can respond to simple greetings, but its answers to other questions can be inaccurate, unrelated, or incoherent.
 
-Ultron targets **64-bit Windows 10 or 11**. The build uses the Windows .NET Framework compiler and the Windows Runtime metadata installed with Windows. A webcam and microphone are needed for their respective features.
+## Preview
 
-From the repository root, run these commands in PowerShell.
+![Ultron's wake-up, idle, roaming, perched, greeting, and thruster-descent poses](docs/ultron-poses.png)
+
+<!-- Add screenshots here. Example:
+![Ultron roaming on the desktop](docs/screenshots/desktop.png)
+![Microphone panel and model reply](docs/screenshots/conversation.png)
+-->
+
+## What it does
+
+- **Desktop companion:** Roams along the desktop, reacts to clicks, and can perch on application windows.
+- **Speech input:** Transcribes microphone audio into an editable panel. Send a transcript or typed message to the model.
+- **Speech output:** Speaks replies, greetings, and reminders with Kokoro when installed, with Windows speech synthesis as a fallback.
+- **Camera preview:** Displays a mirrored live preview; camera frames are not currently sent to the model.
+- **Self-attention model:** Runs a small character-level, decoder-only Transformer with causal multi-head attention, built without pretrained weights or built-in Transformer layers.
+
+## How it fits together
+
+```text
+Microphone → Speech recognition → Editable transcript → Send
+                                                     ↓
+                                       Local attention model
+                                                     ↓
+                                    On-screen reply → Voice output
+```
+
+The animated companion is a Windows Forms application. Its microphone panel calls the local Python model; the model and desktop companion remain separate components. The terminal chat and microphone panel maintain separate short conversation histories.
+
+## Getting started
+
+### Requirements
+
+- 64-bit Windows 10 or 11.
+- Python with PyTorch for model inference.
+- The .NET Framework compiler and Windows Runtime metadata included with Windows for building the companion.
+- A microphone or webcam for their respective features.
+
+### Run the local build
+
+If the executable and trained checkpoint are already present in your copy of the project, launch:
 
 ```powershell
-.\build.ps1
+.\model-poc\Ultron.exe
+```
+
+This starts the desktop mascot and a terminal chat. You can also run `bin\Ultron.exe` to start the mascot alone. Open the microphone panel, speak or type a message, and select **Send**. Listening stops during generation; the reply appears in the panel and is spoken if voice feedback is enabled. Start listening again for another message.
+
+The launcher and microphone bridge currently use `model-poc\Ultron-V0.00.03.pth`. Keep `bin` and `model-poc` in their project locations. The launcher also needs Python and PyTorch available on the system. The `bin` directory and model checkpoints are ignored by Git, so a fresh clone does not include those local files.
+
+### Build and set up
+
+From the project root in PowerShell:
+
+```powershell
+python -m pip install -r .\model-poc\requirements.txt
+.\build.ps1 -OutputName Ultron.exe
+```
+
+The build command creates `bin\Ultron.exe`. The named model checkpoint must also be available in `model-poc` for the microphone's Send button and the launcher to use it; building the desktop application does not create or download the checkpoint.
+
+Optional local speech packages can be installed with:
+
+```powershell
 .\setup-indian-english.ps1
 .\setup-kokoro.ps1
 ```
 
-The build prints the path of the executable. A fresh build starts at `bin\Ultron V0.00.01.exe`. Each subsequent build increments the last two digits and moves the previous version to `bin\archive`. Quit any running Ultron instance before launching the new one.
-
-The setup scripts download pinned speech dependencies into `bin\speech` and `bin\kokoro`. They are optional for launching the app. Without the local packages, Ultron uses available Windows speech recognition and voice synthesis. The build directory, older executables, and downloaded models are excluded from Git.
+These scripts download speech dependencies into `bin`. Without them, Ultron uses available Windows recognition and speech synthesis. If PowerShell blocks local scripts, check your system's execution policy before running them.
 
 ## Controls
 
-| Input | Action |
+| Action | Control |
 | --- | --- |
-| Hover | Show the microphone and camera buttons |
-| **Alt+M** while hovering | Open or close the microphone panel |
-| **Alt+C** while hovering | Open or close the mirrored camera preview |
-| Click the robot | Trigger a wave and spoken greeting when voice feedback is enabled |
-| Drag near a window’s top edge | Perch on that window and follow it as it moves |
-| Right-click the robot | Adjust size, toggle roaming or voice feedback, set a reminder, or quit |
+| Show microphone and camera controls | Hover over Ultron |
+| Open or close microphone | Click its button, or press **Alt+M** while hovering |
+| Open or close camera | Click its button, or press **Alt+C** while hovering |
+| Send a message to the model | Speak or type in the microphone panel, then select **Send** |
+| Greet Ultron | Click the robot |
+| Perch on a window | Drag Ultron near the window's top edge |
+| Adjust size, roaming, voice, or reminders | Right-click the robot |
 
-The microphone panel shows the active recognition language and produces an editable transcript. It prefers an installed English (India) Windows recognizer. The local [Vosk Indian English model](https://alphacephei.com/vosk/models) covers systems where that recognizer is unavailable. The camera opens a live preview and releases the device when closed. The [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) Onyx voice reads the greeting and reminders locally.
+## Model and dataset
 
-## Project status
+The current model uses four pre-normalized Transformer blocks, four attention heads, 128-dimensional embeddings, and a 128-character context. It was trained locally from scratch, then trained further on short user–assistant conversation examples. The reply-focused trainer evaluates against a separate held-out split.
 
-The current prototype exposes speech as text and video as a preview. Conversation, image reasoning, and computer actions are future work. A native macOS build is also a separate milestone.
+The conversation data includes [Blended Skill Talk](https://huggingface.co/datasets/ParlAI/blended_skill_talk) and [Everyday Conversations](https://huggingface.co/datasets/HuggingFaceTB/everyday-conversations-llama3.1-2k). See [dataset notes](model-poc/SMALLTALK-DATA.md) and the [model code](model-poc/ultron.py) for more detail.
 
-- [Implemented features, verification, and roadmap](docs/ROADMAP.md)
-- [Development chat summary and handoff](docs/CHAT-SUMMARY.md)
-- [Release notes](CHANGELOG.md)
+## Current limitations
+
+- Greetings have worked in limited tests, but the model is not a reliable general conversational assistant. It can invent facts or give unrelated answers, including about its own identity.
+- The context window is short; it does not provide dependable long-term or multi-turn memory.
+- Camera input is a preview only. Image understanding and desktop actions are not implemented.
+- Voice and microphone behavior depend on local devices, installed speech components, and Windows permissions.
+- Windows is the current target; a native macOS version remains future work.
+
+## Project layout
+
+```text
+Ultron/
+├── src/                  Windows desktop companion
+├── model-poc/            Scratch attention model, training, and model bridge
+├── docs/                 Character poses and project notes
+├── build.ps1             Windows companion build script
+└── setup-*.ps1           Optional local speech setup
+```
+
+See the [roadmap](docs/ROADMAP.md), [development handoff](docs/CHAT-SUMMARY.md), and [changelog](CHANGELOG.md) for earlier project context. Some historical notes describe earlier stages of the POC.

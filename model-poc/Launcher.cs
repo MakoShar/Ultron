@@ -14,7 +14,7 @@ internal static class Launcher
                 Process.Start(mascot);
             else
                 Console.Error.WriteLine("Desktop mascot not found at " + mascot);
-            string checkpoint = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "smalltalk-extended.pth");
+            string checkpoint = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Ultron-V0.00.03.pth");
             var start = new ProcessStartInfo("python", "\"" + script + "\" --checkpoint \"" + checkpoint + "\"");
             start.UseShellExecute = false;
             using (var process = Process.Start(start))

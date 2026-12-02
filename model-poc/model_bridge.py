@@ -12,7 +12,7 @@ def main():
         raise ValueError('Message is empty.')
     history = request.get('history', '')[-BLOCK_SIZE:]
     torch.set_num_threads(min(4, torch.get_num_threads()))
-    checkpoint = torch.load(ROOT / 'smalltalk-extended.pth', map_location='cpu', weights_only=True)
+    checkpoint = torch.load(ROOT / 'Ultron-V0.00.03.pth', map_location='cpu', weights_only=True)
     tokenizer = Tokenizer.from_vocabulary(checkpoint['vocabulary'])
     model = Ultron(len(tokenizer.itos))
     model.load_state_dict(checkpoint['model_state'])
