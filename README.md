@@ -20,6 +20,7 @@ Ultron brings an animated robot to the Windows desktop while exploring how a sma
 - **Self-attention model:** Runs a small character-level, decoder-only Transformer with causal multi-head attention, built without pretrained weights or built-in Transformer layers.
 <img width="558" height="536" alt="image" src="https://github.com/user-attachments/assets/2c1103a4-c6e4-4cfc-8f9a-ba52dc4583b8" />
 <img width="477" height="328" alt="image" src="https://github.com/user-attachments/assets/3a13913a-281e-441a-b863-95dc5e06b834" />
+<img width="396" height="247" alt="image" src="https://github.com/user-attachments/assets/bd9edb0e-b2fd-458f-9cb9-29fedaedda71" />
 
 
 ## How it fits together
