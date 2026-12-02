@@ -413,7 +413,7 @@ namespace Ultron
                     return;
                 }
                 voice.Stop();
-                var next = new MicrophoneWindow(voice.Stop);
+                var next = new MicrophoneWindow(voice.Stop, text => Speak(text));
                 next.FormClosed += delegate { microphone = null; };
                 microphone = next;
                 window = next;

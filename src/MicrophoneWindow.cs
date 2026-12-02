@@ -13,20 +13,34 @@ namespace Ultron
     {
         private readonly TextBox transcript;
         private readonly Button listenButton;
+        private readonly Button sendButton;
         private readonly Action stopVoice;
+        private readonly Action<string> speakReply;
+        private readonly TextBox reply;
+        private string history = "";
         private SpeechRecognitionEngine engine;
         private CancellationTokenSource indianSession;
 
-        internal MicrophoneWindow(Action stopVoice) : base("Microphone", new Size(450, 280))
+        internal MicrophoneWindow(Action stopVoice, Action<string> speakReply) : base("Microphone", new Size(550, 400))
         {
             this.stopVoice = stopVoice;
+            this.speakReply = speakReply;
             transcript = new TextBox
             {
                 Dock = DockStyle.Fill, Multiline = true, ScrollBars = ScrollBars.Vertical, AcceptsReturn = true,
                 AccessibleName = "Speech transcript", BackColor = Color.FromArgb(12, 20, 29),
                 ForeColor = InputControls.Light
             };
+            reply = new TextBox
+            {
+                Dock = DockStyle.Bottom, Height = 90, Multiline = true, ReadOnly = true,
+                ScrollBars = ScrollBars.Vertical, AccessibleName = "Ultron reply",
+                BackColor = Color.FromArgb(20, 32, 42), ForeColor = InputControls.Light
+            };
+            var replyHeading = new Label { Text = "Ultron's reply", Dock = DockStyle.Bottom, Height = 25 };
             Content.Controls.Add(transcript);
+            Content.Controls.Add(replyHeading);
+            Content.Controls.Add(reply);
             Status.Text = "Opening the microphone…";
             listenButton = AddAction("Stop listening", delegate
             {
@@ -36,6 +50,47 @@ namespace Ultron
                     StopListening("Microphone off. You can edit or copy the transcript.");
             });
             AddAction("Clear", delegate { transcript.Clear(); });
+            sendButton = AddAction("Send", async delegate { await SendMessage(); });
+        }
+
+        private async Task SendMessage()
+        {
+            string message = transcript.Text.Trim();
+            if (string.IsNullOrEmpty(message))
+            {
+                Status.Text = "Say or type a message before sending.";
+                return;
+            }
+            StopListening(null);
+            listenButton.Text = "Start listening";
+            listenButton.Enabled = false;
+            sendButton.Enabled = false;
+            transcript.ReadOnly = true;
+            Status.Text = "Ultron is thinking...";
+            try
+            {
+                string answer = await ModelBridge.Reply(message, history);
+                if (IsDisposed) return;
+                reply.Text = answer;
+                history += "User: " + message + "\nAssistant: " + answer + "\n";
+                if (history.Length > 128) history = history.Substring(history.Length - 128);
+                transcript.Clear();
+                Status.Text = "Reply received. Start listening or type another message.";
+                speakReply(answer);
+            }
+            catch (Exception error)
+            {
+                if (!IsDisposed) Status.Text = "Could not get a reply: " + error.Message;
+            }
+            finally
+            {
+                if (!IsDisposed)
+                {
+                    listenButton.Enabled = true;
+                    sendButton.Enabled = true;
+                    transcript.ReadOnly = false;
+                }
+            }
         }
 
         internal bool IsListening { get { return engine != null || indianSession != null; } }
