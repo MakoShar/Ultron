@@ -36,6 +36,7 @@ Microphone → Speech recognition → Editable transcript → Send
 
 <img width="845" height="493" alt="image" src="https://github.com/user-attachments/assets/6e355917-aa97-4639-b9d0-914f4c3f43f7" />
 
+<img width="1485" height="837" alt="image" src="https://github.com/user-attachments/assets/888815de-d8d5-461f-8cb8-0616c6043035" />
 
 The animated companion is a Windows Forms application. Its microphone panel calls the local Python model; the model and desktop companion remain separate components. The terminal chat and microphone panel maintain separate short conversation histories.
 
