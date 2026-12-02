@@ -10,10 +10,6 @@ Ultron brings an animated robot to the Windows desktop while exploring how a sma
 
 ![Ultron's wake-up, idle, roaming, perched, greeting, and thruster-descent poses](docs/ultron-poses.png)
 
-<!-- Add screenshots here. Example:
-![Ultron roaming on the desktop](docs/screenshots/desktop.png)
-![Microphone panel and model reply](docs/screenshots/conversation.png)
--->
 
 ## What it does
 
@@ -22,6 +18,9 @@ Ultron brings an animated robot to the Windows desktop while exploring how a sma
 - **Speech output:** Speaks replies, greetings, and reminders with Kokoro when installed, with Windows speech synthesis as a fallback.
 - **Camera preview:** Displays a mirrored live preview; camera frames are not currently sent to the model.
 - **Self-attention model:** Runs a small character-level, decoder-only Transformer with causal multi-head attention, built without pretrained weights or built-in Transformer layers.
+<img width="558" height="536" alt="image" src="https://github.com/user-attachments/assets/2c1103a4-c6e4-4cfc-8f9a-ba52dc4583b8" />
+<img width="477" height="328" alt="image" src="https://github.com/user-attachments/assets/3a13913a-281e-441a-b863-95dc5e06b834" />
+
 
 ## How it fits together
 
@@ -32,6 +31,10 @@ Microphone → Speech recognition → Editable transcript → Send
                                                      ↓
                                     On-screen reply → Voice output
 ```
+<img width="1563" height="908" alt="image" src="https://github.com/user-attachments/assets/da5de21a-21b3-4a4b-aa67-3f1ee18aa965" />
+
+<img width="845" height="493" alt="image" src="https://github.com/user-attachments/assets/6e355917-aa97-4639-b9d0-914f4c3f43f7" />
+
 
 The animated companion is a Windows Forms application. Its microphone panel calls the local Python model; the model and desktop companion remain separate components. The terminal chat and microphone panel maintain separate short conversation histories.
 
